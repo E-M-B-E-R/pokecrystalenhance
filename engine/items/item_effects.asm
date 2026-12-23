@@ -522,7 +522,7 @@ PokeBallEffect:
 	push af
 	ld a, [wTempSpecies]
 	push af
-	farcall GiveExperiencePoints
+	farcall GiveBattleExperience
 	pop af
 	ld [wTempSpecies], a
 	pop af
