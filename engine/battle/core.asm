@@ -2155,6 +2155,11 @@ UpdateBattleStateAndExperienceAfterEnemyFaint:
 	ld a, [wBattleResult]
 	and BATTLERESULT_BITMASK
 	ld [wBattleResult], a ; WIN
+	; fallthrough
+
+GiveBattleExperience::
+; Gives EXP to participants, then to every other healthy party mon
+; (an "Exp. All" that doesn't need a held item).
 	call IsAnyMonHoldingExpShare
 	jr z, .skip_exp
 	ld hl, wEnemyMonBaseStats
@@ -2208,16 +2213,6 @@ IsAnyMonHoldingExpShare:
 	pop hl
 	jr z, .next
 
-	push hl
-	push bc
-	ld bc, MON_ITEM
-	add hl, bc
-	pop bc
-	ld a, [hl]
-	pop hl
-
-	cp EXP_SHARE
-	jr nz, .next
 	ld a, d
 	or c
 	ld d, a
