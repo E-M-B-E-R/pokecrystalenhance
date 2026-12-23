@@ -6104,10 +6104,12 @@ LoadEnemyMon:
 ; (HP is initialized at the end of the battle)
 	call GetRoamMonDVs
 	inc hl
-	call BattleRandom
+	ld a, SPDSPCDV_SHINY
 	ld [hld], a
 	ld c, a
 	call BattleRandom
+	and $f0
+	or $2a ; keep Atk DV shiny-eligible, Def DV = 10
 	ld [hl], a
 	ld b, a
 ; We're done with DVs
@@ -6119,10 +6121,20 @@ LoadEnemyMon:
 ; Forced shiny battle type
 ; Used by Red Gyarados at Lake of Rage
 	cp BATTLETYPE_FORCESHINY
-	jr nz, .GenerateDVs
+	jr nz, .ShinyDVs
 
 	ld b, ATKDEFDV_SHINY ; $ea
 	ld c, SPDSPCDV_SHINY ; $aa
+	jr .UpdateDVs
+
+.ShinyDVs:
+; Every wild Pokémon is shiny: Def/Spd/Spc DVs are 10 and Atk DV bit 1 is set.
+; Only the Atk DV varies, so retries below fall back to .GenerateDVs.
+	call BattleRandom
+	and $f0
+	or $2a
+	ld b, a
+	ld c, SPDSPCDV_SHINY
 	jr .UpdateDVs
 
 .GenerateDVs:
